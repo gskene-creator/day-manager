@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day Manager</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0A0A;--ink2:#2B2824;--muted:#5F5A52;--paper:#FFFFFF;--stone:#F2EFEA;--stone2:#E8E3DB;
+  --line:#E2DDD4;--gold:#BC935D;--goldink:#86663A;--taupe:#958C7D;--red:#A33A2B;--green:#3F6B4A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--stone);color:var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:16px;line-height:1.4}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px}
+header .logo{flex:none}
+header .titles{flex:1;min-width:0}
+header h1{margin:0;font-family:'Gloock',Georgia,serif;font-weight:400;font-size:20px;letter-spacing:.2px}
+header .date{font-family:'Michroma',sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-top:3px}
+.speak{background:var(--gold);color:var(--ink);border:0;border-radius:22px;padding:9px 14px;font:600 13px 'Hanken Grotesk',sans-serif;cursor:pointer;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:14px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;color:#bdb6aa;padding:11px 0 10px;font:600 10px 'Hanken Grotesk',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold)}
+nav .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;min-width:16px;line-height:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2,.sec{font-family:'Michroma',sans-serif;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--goldink);margin:0 0 10px;font-weight:400}
+.sec{margin:18px 2px 8px}
+.hello{font-family:'Gloock',Georgia,serif;font-size:24px;margin:2px 2px 4px}
+.sub{color:var(--muted);margin:0 2px 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-family:'Gloock',serif;font-size:26px;font-weight:400}
+.stat span{font-size:11px;color:var(--muted)}
+.stat.bad b{color:var(--red)}
+form.add{display:grid;gap:8px;margin-bottom:12px}
+form.add .row{display:flex;gap:8px}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 16px;font:600 15px 'Hanken Grotesk',sans-serif;cursor:pointer}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px}
+.btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.item{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px;margin-bottom:8px}
+.item.over{border-left-color:var(--red)}
+.item.done{opacity:.5}
+.item .top{display:flex;gap:10px;align-items:flex-start}
+.chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);background:#fff;cursor:pointer;margin-top:1px;padding:0;display:grid;place-items:center}
+.chk.on{background:var(--gold)}
+.chk.on::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item .txt{flex:1;min-width:0;word-wrap:break-word}
+.item.done .txt{text-decoration:line-through}
+.who{font-weight:700}
+.meta{font-size:12px;color:var(--muted);margin-top:3px}
+.meta.red{color:var(--red);font-weight:700}
+.acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:14px}
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sticky{border-radius:4px 4px 14px 4px;padding:12px 12px 10px;min-height:110px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 12px rgba(0,0,0,.06);display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-.6deg)}
+.sticky:nth-child(even){transform:rotate(.7deg)}
+.sticky.done{opacity:.5}
+.sticky.done .txt{text-decoration:line-through}
+.sticky .txt{font-size:15px;word-wrap:break-word;font-weight:500}
+.sticky .acts{margin-top:8px}
+.sticky .btn.sm{background:rgba(255,255,255,.55);color:var(--ink);border:0}
+.chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 13px;font:600 13px 'Hanken Grotesk',sans-serif;cursor:pointer;color:var(--ink2)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px;background:var(--stone2);color:var(--ink2)}
+.tag.ai{background:var(--ink);color:var(--gold)}
+.tag.plan{background:var(--gold);color:var(--ink)}
+.bar{height:8px;border-radius:5px;background:var(--stone2);overflow:hidden;margin:9px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold)}
+input[type=range]{padding:0;border:0;accent-color:var(--gold)}
+.banner{background:#FFF4DC;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
+.hide{display:none!important}
+.item.nonneg{border-left-color:var(--ink);background:#FBF7EE}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.dtile{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+.dtile b{display:block;font-family:'Gloock',serif;font-size:32px;font-weight:400;line-height:1.1}
+.dtile span{font-size:12px;color:var(--muted)}
+.dtile.bad b{color:var(--red)}.dtile.good b{color:var(--green)}
+.cols{display:flex;align-items:flex-end;gap:8px;height:128px}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.cols .c i{display:block;width:100%;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px}
+.cols .c u{text-decoration:none;font-size:11px;font-weight:700;margin-bottom:3px}
+.cols .c em{font-style:normal;font-size:11px;color:var(--muted);margin-top:5px}
+.hrow{display:grid;grid-template-columns:120px 1fr 46px;gap:8px;align-items:center;margin:9px 0;font-size:13px}
+.hrow .tr{height:10px;background:var(--stone2);border-radius:6px;overflow:hidden}
+.hrow .tr i{display:block;height:100%;background:var(--gold)}
+.hrow .tr i.ink{background:var(--ink)}
+.hrow .v{text-align:right;font-weight:700}
+.big{font-family:'Gloock',serif;font-size:40px;line-height:1}
+.dgoal{margin:10px 0 4px;font-size:14px;font-weight:600}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.3fr) 42px 42px 78px;gap:6px;align-items:center}
+.phead{font-size:12px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+.prow{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.prow .pbar{height:6px;background:var(--stone2);border-radius:4px;margin-top:6px;overflow:hidden}
+.prow .pbar i{display:block;height:100%;background:var(--gold)}
+.ptot{padding-top:10px;font-weight:700;font-size:15px}
+.pn{text-align:right}
+.item .txt b{margin-left:2px}
+.tg{display:flex;gap:8px}.tg>div{flex:1}
+.tg label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.modal{position:fixed;inset:0;background:rgba(10,10,10,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal .sheet{background:var(--paper);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.modal h3{font-family:'Gloock',Georgia,serif;font-weight:400;font-size:20px;margin:0 0 12px}
+.modal label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.modal textarea{min-height:110px}
+.modal .row{display:flex;gap:8px;margin-top:14px}
+.modal .row .btn{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" width="40" height="40" viewBox="0 0 40 40" aria-label="Interior Effects">
+    <rect x="3" y="4" width="6" height="32" fill="#fff"/>
+    <rect x="13" y="4" width="22" height="6" fill="#fff"/>
+    <rect x="13" y="17" width="22" height="6" fill="#BC935D"/>
+    <rect x="13" y="30" width="22" height="6" fill="#fff"/>
+  </svg>
+  <div class="titles"><h1>Day Manager</h1><div class="date" id="today-date"></div></div>
+  <button class="speak" id="speak" type="button">Read my day</button>
+</header>
+
+<main>
+  <div class="banner hide" id="banner"></div>
+
+  <!-- TODAY -->
+  <section class="tab on" id="tab-today">
+    <div class="hello" id="hello"></div>
+    <p class="sub" id="hello-sub"></p>
+    <div class="stats" id="stats"></div>
+    <div class="card" id="wx-card"><h2>Weather</h2><div id="wx-body" class="meta" style="margin:0">Set where you are below to see today's weather.</div></div>
+    <div class="card" id="loc-card">
+      <h2>Where am I today?</h2>
+      <div class="meta" style="margin:0 0 8px">Your morning weather uses this place.</div>
+      <div class="row"><input id="loc-in" placeholder="City, e.g. Christchurch" maxlength="60" autocomplete="off"><button class="btn gold" id="loc-save" type="button">Save</button></div>
+      <div class="row" style="margin-top:8px;align-items:center"><button class="btn ghost" id="loc-gps" type="button">Use my location</button><span class="meta" id="loc-status" style="margin:0 0 0 10px"></span></div>
+      <div class="row" style="margin-top:10px"><input id="key-in" type="password" placeholder="Claude API key (for Say it)" autocomplete="off"><button class="btn ghost" id="key-save" type="button">Save key</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="bk-save" type="button">Back up to a file</button><label class="btn ghost" style="text-align:center;margin:0;color:var(--ink);font-size:15px;text-transform:none">Restore<input id="bk-file" type="file" accept=".json,application/json" style="display:none"></label></div>
+      <div class="meta" id="bk-status" style="margin-top:6px">Everything is saved on this phone only. Back up now and then.</div>
+    </div>
+    <div class="card hide" id="say-card">
+      <h2>Say it</h2>
+      <textarea id="say" placeholder="Tap the mic on your keyboard and say it. e.g. &quot;Promise Sarah the Windsor handle quote by Friday&quot;" maxlength="800"></textarea>
+      <div class="row" style="margin-top:8px;align-items:center"><button class="btn gold" id="say-go" type="button">Sort it for me</button><span class="meta" id="say-status" style="margin:0 0 0 10px"></span></div>
+    </div>
+    <form class="add" id="quick-form">
+      <div class="row"><input id="quick" placeholder="Quick to-do: what needs doing?" maxlength="300" autocomplete="off"><button class="btn gold" type="submit">Add</button></div>
+    </form>
+    <div id="today-list"></div>
+    <div class="meta" id="ver" style="text-align:center;margin:18px 0 70px">Version 19 Nov, 3</div>
+  </section>
+
+  <!-- PROMISES -->
+  <section class="tab" id="tab-promises">
+    <p class="sub">Anything you've promised someone. These stay red and on top until you've gone back to them.</p>
+    <form class="add card" id="promise-form">
+      <input id="p-who" placeholder="Who did you promise? (name / company)" maxlength="120" autocomplete="off" required>
+      <input id="p-what" placeholder="What did you promise? (e.g. send quote for Windsor handles)" maxlength="300" autocomplete="off" required>
+      <div class="row"><input id="p-due" type="date" required><button class="btn gold" type="submit">Save promise</button></div>
+    </form>
+    <div id="promise-list"></div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="tab" id="tab-notes">
+    <p class="sub">Sticky notes: quick things that need doing. Tap a note to edit it.</p>
+    <form class="add" id="note-form">
+      <div class="row"><input id="n-text" placeholder="Stick a note..." maxlength="300" autocomplete="off" required><button class="btn gold" type="submit">Stick</button></div>
+    </form>
+    <div class="notes" id="note-list"></div>
+  </section>
+
+  <!-- IDEAS -->
+  <section class="tab" id="tab-ideas">
+    <p class="sub">Park thoughts, AI ideas and business plans here so they're out of your head and not lost.</p>
+    <form class="add card" id="idea-form">
+      <select id="i-type" aria-label="Heading"></select>
+      <textarea id="i-text" placeholder="What's on your mind?" maxlength="1500" required></textarea>
+      <button class="btn gold" type="submit">Save</button>
+    </form>
+    <form class="add" id="head-form">
+      <div class="row"><input id="h-name" placeholder="Add your own heading (e.g. Suppliers, Staff)" maxlength="60" autocomplete="off"><button class="btn ghost" type="submit">Add heading</button></div>
+    </form>
+    <div id="head-list"></div>
+    <div class="chips" id="idea-filter"></div>
+    <div id="idea-list"></div>
+  </section>
+
+  <!-- GOALS -->
+  <section class="tab" id="tab-goals">
+    <p class="sub">Your business and personal goals, kept where you'll see them.</p>
+    <form class="add card" id="goal-form">
+      <select id="g-area"><option value="business">Business goal</option><option value="personal">Personal goal</option></select>
+      <input id="g-text" placeholder="What do you want to achieve?" maxlength="300" autocomplete="off" required>
+      <div class="row"><input id="g-due" type="date" aria-label="Target date"><button class="btn gold" type="submit">Save goal</button></div>
+    </form>
+    <div id="goal-list"></div>
+  </section>
+  <!-- DASHBOARD -->
+  <section class="tab" id="tab-dash">
+    <p class="sub">How you're tracking, built from what you log in the app.</p>
+    <div id="perf"></div>
+    <div id="pack"></div>
+    <div id="dash"></div>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="tab" id="tab-family">
+    <p class="sub">Block out time for the people and things that matter. Non-negotiable time stays marked and shows at the top of your day.</p>
+    <form class="add card" id="block-form">
+      <select id="b-kind" aria-label="Type of time">
+        <option value="nonneg">Non-negotiable personal time</option>
+        <option value="date">Date night</option>
+        <option value="family">Family time</option>
+        <option value="personal">Personal time</option>
+      </select>
+      <input id="b-title" placeholder="What is it? (e.g. dinner out, school pick-up, gym)" maxlength="120" autocomplete="off" required>
+      <div class="tg"><div><label for="b-date">Date</label><input id="b-date" type="date" required></div></div>
+      <div class="tg"><div><label for="b-start">From</label><input id="b-start" type="time" value="18:00"></div><div><label for="b-end">To</label><input id="b-end" type="time" value="20:00"></div></div>
+      <select id="b-repeat" aria-label="Repeat"><option value="">Just this once</option><option value="weekly">Repeats every week</option></select>
+      <button class="btn gold" type="submit">Block it out</button>
+    </form>
+    <div id="block-list"></div>
+  </section>
+</main>
+
+<div class="modal hide" id="modal">
+  <div class="sheet">
+    <h3 id="ed-title">Edit</h3>
+    <div id="ed-fields"></div>
+    <div class="row"><button class="btn ghost" id="ed-cancel" type="button">Cancel</button><button class="btn gold" id="ed-save" type="button">Save changes</button></div>
+  </div>
+</div>
+
+<nav id="nav">
+  <button data-t="today" class="on" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
+  <button data-t="dash" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+  <button data-t="promises" type="button"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>Promises<span class="badge hide" id="badge"></span></button>
+  <button data-t="notes" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></svg>Notes</button>
+  <button data-t="ideas" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Ideas</button>
+  <button data-t="goals" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Goals</button>
+  <button data-t="family" type="button"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg>Family</button>
+</nav>
+
+<script>
+/* Pi version: replaces the Claude-app data layer with the Pi server (shared by all devices),
+   falling back to this device's own storage if the server can't be reached. */
+(function(){
+  var LSK='dm_items_v1', API='/api/items';
+  var SEED=[{"created": 1794520718985, "done": false, "text": "Vpn? N8n understand this agents and work flows, automations for preset messages through sale steps", "type": "note", "id": "0hsksjtjdaztszn7chw9"}, {"area": "personal", "created": 1794287760910, "progress": 0, "text": "Sales - Running the Architectural projects - future space/ideas to growth", "type": "goal", "id": "16b67k4je7cyy39cu8xm"}, {"created": 1794442610348, "text": "Build a dashboard panel with n8n to build a vectorising my content panel, to look.at failey quotes per staff member, dollar value, number of quotes, number of quotes/sales sent to store failey and weekly", "type": "thought", "id": "1tbln2asih4dwcl70unp"}, {"created": 1794376928040, "done": false, "text": "Ella formalize car", "type": "note", "id": "2xf6mg1p5gvisfduo342"}, {"created": 1794903411162, "done": false, "due": "2026-11-17", "type": "promise", "what": "Download hubspot CRM files and notes, move to Bailey CRM", "who": "Brad", "id": "3dcq6dh3c1hao8yky3pa"}, {"created": 1794903285655, "done": false, "due": "2026-11-17", "type": "promise", "what": "Ai anotation for door schedule app revord showroom discussions.", "who": "Brad", "id": "3hibbxao4k6118h3qmpm"}, {"created": 1794352510533, "text": "Should we have a separate pc running ai agents and my pa Junie, where is my Mitsubishi account understand how git hub connections work, how to adopt into our systems", "type": "thought", "id": "4nqzev9zhq5j9hkwkqb6"}, {"created": 1794272455223, "done": false, "text": "Ivan swap slider lock", "type": "note", "id": "6rkbm8ufa7jjnxafxsus"}, {"created": 1794351509847, "done": false, "text": "Open touter account dhould i look at adopting", "type": "note", "id": "6xg5rjqjr3jbohbmm144"}, {"created": 1794283870648, "done": false, "text": "Glenda Lewis www.stepouttrasform.com find book Glenda recommended", "type": "note", "id": "8ra0508g9hmgn6u86r7p"}, {"created": 1794287348022, "text": "Ella re new work tops...has she researched options?", "type": "plan", "id": "8w5qsoo0ookxwojaj96i"}, {"created": 1794903456115, "done": false, "due": "2026-11-17", "type": "promise", "what": "Tick box to schedules by date for storeroom packing, including unvoice and packing slip", "who": "Brad", "id": "9fqonk37jwsbquua2xmw"}, {"created": 1794283912474, "text": "Radical Cander - Tim Scott Author order", "type": "aiidea", "id": "9kaq45awukgqlf2t8mbc"}, {"created": 1794352626579, "text": "Copy and paste the 16 prompts into ai set up the 16 x gen 2 agents", "type": "thought", "id": "9rmiwrii4cj3utrjcbqo"}, {"created": 1794272534331, "done": false, "text": "Look at subscriptions- what are we paying for that we dont need", "type": "note", "id": "a88pxtqfafsawo1p2phg"}, {"created": 1794225526458, "done": false, "due": "2026-11-17", "type": "promise", "what": "Email.re adding a lock.to.door in dementia ward!", "who": "Wigram Retirement Village send email", "id": "cynhqxyyozai8rixge7l"}, {"created": 1794288386505, "text": "Onsite app to record site visits, integrate door schedule if completed! onsite, add Google glass technologies for recording special information, drop down boxes to edit or add tasks", "type": "thought", "id": "fryhr61mqps28qx7q912"}, {"created": 1794272141047, "done": false, "text": "Atomic Havbits read book", "type": "note", "id": "gqltxov7tsrpqcep4bex"}, {"created": 1794264834451, "done": false, "text": "Ashton", "type": "note", "id": "jvc9kwlxie1o1p7hqczb"}, {"created": 1794903584099, "done": false, "due": "2026-11-17", "type": "promise", "what": "Crm example will they recommend us?", "who": "Bb client Wanaka free CRM, what leads do they offer", "id": "kchehfjbyqqnts9iyp61"}, {"created": 1794287306846, "text": "Emma, help her succeed in her roll, workout how she is supported with quotes and content, how she becomes successful in her role.  To discuss clothing, per our agreement!", "type": "plan", "id": "khzd0yuvn60rfkqkf1kt"}, {"created": 1794351551681, "text": "Open Router should we be adopting for ai use?", "type": "thought", "id": "mjjo53qsgu2zmud8uns6"}, {"created": 1794270941519, "done": false, "due": "2026-11-10", "type": "promise", "what": "This week", "who": "Chris Bear 100 x 150mm hinges to go with Gregg Builders job", "id": "oo0kl2aunqw5g49r0cb9"}, {"created": 1794287159873, "text": "Paige and Brad re improved website build out...make sure Brad is understanding Paiges mission!", "type": "thought", "id": "pd1z0gawwcunwq5d73c0"}, {"created": 1794903351273, "done": false, "due": "2026-11-17", "type": "promise", "what": "Phone recording voip summary, build out or in 3cx?", "who": "Brad", "id": "rpljozaeteks0qlx8wah"}, {"created": 1794282281311, "text": "Automation messages in background to prompt emails all steps along the way", "type": "aiidea", "id": "ruferwgwbacbjjowdm9g"}, {"created": 1794350641221, "text": "Build a crawler to analyze expenses Monthly subscriptions that aren't needed, look.at using Chatgpt voice in car, would this be better option to run Junie app", "type": "thought", "id": "s430lk3rfrwzsvhuik5o"}, {"created": 1794439300990, "done": false, "text": "Build framework for team to come to me to get answers on a decision, for them to bringnoptions for me to sign off on eg Jackson brings his answers to a problem, for me to answer without getting involved", "type": "note", "id": "sdyc70nr7dg036o0dtel"}, {"created": 1794288508362, "done": false, "due": "2026-11-17", "type": "promise", "what": "6 Circuit St", "who": "6 Circuit Street re front door, replacement Schlage digutal lock on garage 54mm hole, fup there office fit out in Colomb", "id": "sjq5uqirhl27ayozj0t0"}, {"created": 1794209466557, "done": false, "text": "Complete a \"chant\" quote for Vicky tomorrow before lunchtime, 12 Australian time", "type": "note", "id": "snq6g77xucvyv0zlm2vi"}, {"created": 1794282026226, "done": false, "text": "To do!......define rolls listen to authority section, talk to Ella with Vikki regarding Ella's idea for time management on offices", "type": "note", "id": "wm52zoo45zge4qcaplq8"}, {"area": "personal", "created": 1794287942645, "progress": 0, "text": "Get rid off basic tasks - Simple jobs, avoid being caught up in the noise - develop leader skills staff training- move back out the back office", "type": "goal", "id": "wz0p6ey0f01882hhe68j"}];
+  var cache=[], subs=[], online=false;
+  function ls(){try{return JSON.parse(localStorage.getItem(LSK)||'[]');}catch(e){return [];}}
+  function save(){try{localStorage.setItem(LSK,JSON.stringify(cache));}catch(e){}}
+  function snap(){return {docs:cache.map(function(o){var c=JSON.parse(JSON.stringify(o));var id=c.id;delete c.id;return {id:id,data:function(){return c;}};}),metadata:{fromCache:!online}};}
+  function emit(){subs.forEach(function(f){try{f(snap());}catch(e){}});}
+  function req(m,u,b){return Promise.reject(new Error('phone only'));return fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();});}
+  function pull(){
+    if(true){online=true;return Promise.resolve();}
+    return req('GET',API).then(function(list){
+      online=true;
+      // keep local-only items (created while offline) and push them up
+      var localOnly=cache.filter(function(o){return /^l/.test(o.id);});
+      cache=list; save(); emit();
+      localOnly.forEach(function(o){var d=JSON.parse(JSON.stringify(o));delete d.id;req('POST',API,d).then(pull).catch(function(){});});
+    }).catch(function(){ if(online){online=false;} emit(); });
+  }
+  var coll={
+    add:function(data){
+      var tmp='l'+Date.now()+Math.random().toString(36).slice(2,6);
+      var o=JSON.parse(JSON.stringify(data)); o.id=tmp; cache.push(o); save(); emit();
+      return req('POST',API,data).then(function(r){cache.forEach(function(x){if(x.id===tmp)x.id=r.id;});save();emit();}).catch(function(){});
+    },
+    doc:function(id){return {
+      update:function(d){cache.forEach(function(x){if(x.id===id){for(var k in d)x[k]=d[k];}});save();emit();return req('PUT',API+'/'+id,d).catch(function(){});},
+      delete:function(){cache=cache.filter(function(x){return x.id!==id;});save();emit();return req('DELETE',API+'/'+id).catch(function(){});}
+    };},
+    onSnapshot:function(cb){subs.push(cb);cache=ls();try{if(!localStorage.getItem('dm_seeded')){if(!cache.length){cache=SEED.slice();save();}localStorage.setItem('dm_seeded','1');}}catch(e){}cb(snap());pull();setInterval(pull,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});return function(){};}
+  };
+  var db={collection:function(){return coll;}};
+  function keyOf(){try{return localStorage.getItem('dm_key')||'';}catch(e){return '';}}
+  var sample={json:function(prompt){
+    var k=keyOf(); if(!k) return Promise.reject({code:'not_granted'});
+    return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:600,messages:[{role:'user',content:prompt}]})})
+    .then(function(r){if(r.status===429)throw {code:'rate_limited'};if(!r.ok)throw {code:'error'};return r.json();})
+    .then(function(j){var t=(j.content&&j.content[0]&&j.content[0].text)||'';var m=t.match(/\{[\s\S]*\}/);if(!m)throw {code:'invalid_json'};return JSON.parse(m[0]);});
+  }};
+  window.claude={use:function(n){
+    if(n==='db') return Promise.resolve(db);
+    if(n==='sample') return keyOf()?Promise.resolve(sample):Promise.resolve(null);
+    return Promise.resolve(null);
+  }};
+})();
+</script>
+<script>
+function tapOn(el,fn,stop){var pend=null;el.addEventListener('click',function(e){if(stop)e.stopPropagation();if(pend){clearTimeout(pend);pend=null;}fn.call(el,e);});el.addEventListener('pointerup',function(e){if(e.pointerType==='mouse')return;if(stop)e.stopPropagation();if(pend)clearTimeout(pend);pend=setTimeout(function(){pend=null;fn.call(el,e);},350);});}
+window.addEventListener('error',function(ev){try{var b=document.getElementById('banner');if(b){b.textContent='Problem: '+(ev.message||'unknown')+' (line '+(ev.lineno||'?')+')';b.classList.remove('hide');}}catch(e){}});
+(function(){
+  var items = [];            // all documents from the "items" collection
+  var coll = null;           // db collection, or null when saving isn't available
+  var ideaFilter = 'all';
+  var STICKY = ['#F6E7C8','#EFE3CF','#F9DDB8','#E9E4D8','#F3D9C4','#E6E0CF'];
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pad(n){return n<10?'0'+n:''+n;}
+  function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function todayIso(){return iso(new Date());}
+  function addDays(isoStr,n){var p=isoStr.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+n);return iso(d);}
+  function nice(isoStr){
+    if(!isoStr) return '';
+    var p=isoStr.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);
+    return d.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});
+  }
+  function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return Math.abs(h);}
+  function notice(msg){var b=$('banner');b.textContent=msg;b.classList.remove('hide');}
+
+  // ---------- storage ----------
+  var LS='ie-day-manager-fallback';
+  function loadLocal(){try{var r=localStorage.getItem(LS);return r?JSON.parse(r):[];}catch(e){return [];}}
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(items));}catch(e){}}
+
+  function create(data){
+    data.created = Date.now();
+    if(coll){
+      return coll.add(data).catch(function(e){notice('Could not save that ('+(e&&e.code||'error')+'). Please try again.');});
+    }
+    data.id = 'l'+Date.now()+Math.random().toString(36).slice(2,6);
+    items.push(data); saveLocal(); render(); return Promise.resolve();
+  }
+  function patch(id,data){
+    if(coll){
+      return coll.doc(id).update(data).catch(function(e){notice('Could not save that change. '+(e&&e.code==='permission-denied'?'This copy of the app is view-only. Open it from your own account.':'('+(e&&e.code||'error')+')'));});
+    }
+    items.forEach(function(it){if(it.id===id){for(var k in data) it[k]=data[k];}});
+    saveLocal(); render(); return Promise.resolve();
+  }
+  function remove(id){
+    if(coll){
+      return coll.doc(id).delete().catch(function(e){notice('Could not delete. '+(e&&e.code==='permission-denied'?'This copy of the app is view-only. Open it from your own account.':'('+(e&&e.code||'error')+')'));});
+    }
+    items=items.filter(function(it){return it.id!==id;}); saveLocal(); render(); return Promise.resolve();
+  }
+
+  var lastSig=null, rc=0;
+  function startDb(){
+    var timer = setTimeout(function(){notice("Can't reach your saved data yet. What you see may be out of date.");},10000);
+    var p = (window.claude && window.claude.use) ? window.claude.use('db') : Promise.resolve(null);
+    p.then(function(db){
+      if(!db){
+        items = loadLocal();
+        clearTimeout(timer);
+        notice('Saving to this device only right now (cloud saving is not available in this view).');
+        render(); return;
+      }
+      coll = db.collection('items');
+      coll.onSnapshot(function(snap){
+        clearTimeout(timer);
+        if(!snap.metadata.fromCache){ $('banner').classList.add('hide'); }
+        var nx = snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o;});
+        var sig = JSON.stringify(nx);
+        if(sig===lastSig) return;
+        lastSig = sig; items = nx;
+        render();
+      },function(err){
+        clearTimeout(timer);
+        notice('Saved data stopped updating ('+(err&&err.code||'error')+'). Reopen the page to reconnect.');
+      });
+    }).catch(function(){
+      items = loadLocal(); clearTimeout(timer);
+      notice('Saving to this device only right now.');
+      render();
+    });
+  }
+
+  // ---------- helpers ----------
+  function ofType(t){return items.filter(function(i){return i.type===t;});}
+  function promisesOpen(){return ofType('promise').filter(function(i){return !i.done;}).sort(function(a,b){return (a.due||'9999').localeCompare(b.due||'9999');});}
+  function notesOpen(){return ofType('note').filter(function(i){return !i.done;}).sort(function(a,b){return (a.created||0)-(b.created||0);});}
+  function dueInfo(p){
+    var t=todayIso();
+    if(!p.due) return {cls:'',label:'No date'};
+    if(p.due<t){
+      var days=Math.round((new Date(t)-new Date(p.due))/86400000);
+      return {cls:'over',label:'OVERDUE by '+days+(days===1?' day':' days')+' (was '+nice(p.due)+')'};
+    }
+    if(p.due===t) return {cls:'today',label:'Due TODAY'};
+    return {cls:'',label:'Due '+nice(p.due)};
+  }
+
+  // ---------- render ----------
+  function promiseHtml(p){
+    var d=dueInfo(p);
+    return '<div class="item '+(d.cls==='over'?'over':'')+(p.done?' done':'')+'" data-id="'+esc(p.id)+'">'+
+      '<div class="top"><button class="chk'+(p.done?' on':'')+'" data-a="toggle" aria-label="Mark done"></button>'+
+      '<div class="txt"><span class="who">'+esc(p.who||'Someone')+':</span> '+esc(p.what||'')+
+      '<div class="meta '+(d.cls==='over'?'red':'')+'">'+esc(d.label)+'</div></div></div>'+
+      (p.done?'':'<div class="acts"><button class="btn sm gold" data-a="toggle">Done, I got back to them</button>'+
+      '<button class="btn sm ghost" data-a="tomorrow">Push to tomorrow</button>'+
+      '<button class="btn sm ghost" data-a="edit">Edit</button>'+
+      '<button class="btn sm ghost" data-a="del">Delete</button></div>')+
+      '</div>';
+  }
+  function noteHtml(n,i){
+    var c=STICKY[hash(n.id||String(i))%STICKY.length];
+    return '<div class="sticky'+(n.done?' done':'')+'" style="background:'+c+'" data-id="'+esc(n.id)+'">'+
+      '<div class="txt">'+esc(n.text)+'</div>'+
+      '<div class="acts"><button class="btn sm" data-a="toggle">'+(n.done?'Undo':'Done')+'</button><button class="btn sm" data-a="edit">Edit</button><button class="btn sm" data-a="del">Delete</button></div></div>';
+  }
+  function renderToday(){
+    var h=new Date().getHours();
+    var greet=h<12?'Good morning':(h<17?'Good afternoon':'Good evening');
+    $('hello').textContent=greet+', Greg';
+    var po=promisesOpen(), t=todayIso();
+    var over=po.filter(function(p){return p.due&&p.due<t;});
+    var dueToday=po.filter(function(p){return p.due===t;});
+    var nOpen=notesOpen();
+    $('hello-sub').textContent = over.length ? 'You have people waiting on you. Start with the red ones.' : (po.length||nOpen.length ? "You're on track. Here's what's open." : 'Nothing open. Add a promise or a note when something comes up.');
+    $('stats').innerHTML =
+      '<div class="stat'+(over.length?' bad':'')+'"><b>'+over.length+'</b><span>Overdue promises</span></div>'+
+      '<div class="stat"><b>'+dueToday.length+'</b><span>Due today</span></div>'+
+      '<div class="stat"><b>'+nOpen.length+'</b><span>To-dos open</span></div>';
+    var html='';
+    var prot=occurrences(1);
+    if(prot.length){html+='<div class="sec">Protected time today</div>'+prot.map(function(o){return blockHtml(o.b,true,'');}).join('');}
+    if(over.length){html+='<div class="sec">Overdue: go back to these first</div>'+over.map(promiseHtml).join('');}
+    if(dueToday.length){html+='<div class="sec">Promised for today</div>'+dueToday.map(promiseHtml).join('');}
+    if(nOpen.length){html+='<div class="sec">To-do</div><div class="notes">'+nOpen.slice(0,8).map(noteHtml).join('')+'</div>';}
+    var upcoming=po.filter(function(p){return p.due>t;}).slice(0,3);
+    if(upcoming.length){html+='<div class="sec">Coming up</div>'+upcoming.map(promiseHtml).join('');}
+    if(!html) html='<div class="empty">All clear.</div>';
+    $('today-list').innerHTML=html;
+    // badge
+    var b=$('badge'); var n=over.length+dueToday.length;
+    if(n){b.textContent=n;b.classList.remove('hide');}else{b.classList.add('hide');}
+  }
+  function renderPromises(){
+    var open=promisesOpen();
+    var done=ofType('promise').filter(function(p){return p.done;}).sort(function(a,b){return (b.doneAt||0)-(a.doneAt||0);}).slice(0,10);
+    var html = open.length ? open.map(promiseHtml).join('') : '<div class="empty">No open promises. Nice.</div>';
+    if(done.length) html+='<div class="sec">Recently done</div>'+done.map(promiseHtml).join('');
+    $('promise-list').innerHTML=html;
+  }
+  function renderNotes(){
+    var open=notesOpen();
+    var done=ofType('note').filter(function(n){return n.done;}).sort(function(a,b){return (b.doneAt||0)-(a.doneAt||0);}).slice(0,6);
+    var all=open.concat(done);
+    $('note-list').innerHTML = all.length ? all.map(noteHtml).join('') : '<div class="empty" style="grid-column:1/-1">No notes yet.</div>';
+  }
+  // headings: three built-in ones plus any Greg adds
+  function ideaKinds(){
+    var k=[{key:'thought',label:'Thought'},{key:'aiidea',label:'Idea for new AI'},{key:'plan',label:'Business plan / thing to do'}];
+    ofType('category').sort(function(a,b){return (a.created||0)-(b.created||0);}).forEach(function(c){k.push({key:'c:'+c.id,label:c.name||'Heading'});});
+    return k;
+  }
+  function kindOf(i){return i.type==='idea' ? 'c:'+(i.cat||'') : i.type;}
+  function kindsSelect(selected){
+    return ideaKinds().map(function(k){return '<option value="'+esc(k.key)+'"'+(k.key===selected?' selected':'')+'>'+esc(k.label)+'</option>';}).join('');
+  }
+  function renderIdeas(){
+    var kinds=ideaKinds();
+    var sel=$('i-type'), cur=sel.value||'thought';
+    sel.innerHTML=kindsSelect(cur);
+    var names={}; kinds.forEach(function(k){names[k.key]=k.label;});
+    names.thought='Thought'; names.aiidea='AI idea'; names.plan='Business plan';
+    if(ideaFilter!=='all' && !names[ideaFilter]) ideaFilter='all';
+    $('idea-filter').innerHTML='<button class="chip'+(ideaFilter==='all'?' on':'')+'" data-f="all" type="button">All</button>'+
+      kinds.map(function(k){var nm=k.key==='thought'?'Thoughts':(k.key==='aiidea'?'AI ideas':(k.key==='plan'?'Business plans':k.label));
+        return '<button class="chip'+(ideaFilter===k.key?' on':'')+'" data-f="'+esc(k.key)+'" type="button">'+esc(nm)+'</button>';}).join('');
+    var cats=ofType('category').sort(function(a,b){return (a.created||0)-(b.created||0);});
+    $('head-list').innerHTML = cats.length ? '<div class="sec">Your headings</div>'+cats.map(function(c){
+      return '<div class="item" data-id="'+esc(c.id)+'"><div class="txt"><b>'+esc(c.name)+'</b></div><div class="acts"><button class="btn sm ghost" data-a="edit">Rename</button><button class="btn sm ghost" data-a="del">Delete</button></div></div>';
+    }).join('') : '';
+    var list=items.filter(function(i){return i.type==='thought'||i.type==='aiidea'||i.type==='plan'||i.type==='idea';});
+    if(ideaFilter!=='all') list=list.filter(function(i){return kindOf(i)===ideaFilter;});
+    list.sort(function(a,b){return (b.created||0)-(a.created||0);});
+    $('idea-list').innerHTML = list.length ? list.map(function(i){
+      var when=i.created?new Date(i.created).toLocaleDateString('en-NZ',{day:'numeric',month:'short'}):'';
+      var kn=kindOf(i), label=names[kn]||'Other';
+      return '<div class="item" data-id="'+esc(i.id)+'"><div class="txt"><span class="tag '+(i.type==='aiidea'?'ai':(i.type==='plan'?'plan':''))+'">'+esc(label)+'</span><span class="meta">'+esc(when)+'</span><div style="margin-top:6px;white-space:pre-wrap">'+esc(i.text)+'</div></div>'+
+        '<div class="acts"><button class="btn sm ghost" data-a="edit">Edit</button><button class="btn sm ghost" data-a="del">Delete</button></div></div>';
+    }).join('') : '<div class="empty">Nothing here yet.</div>';
+  }
+  function renderGoals(){
+    var goals=ofType('goal').sort(function(a,b){return (a.created||0)-(b.created||0);});
+    function block(area,label){
+      var g=goals.filter(function(x){return x.area===area;});
+      var h='<div class="sec">'+label+'</div>';
+      if(!g.length) return h+'<div class="empty">No '+area+' goals yet.</div>';
+      return h+g.map(function(x){
+        var pr=x.progress||0;
+        return '<div class="item" data-id="'+esc(x.id)+'"><div class="txt"><b>'+esc(x.text)+'</b>'+
+          (x.due?'<div class="meta">Target: '+esc(nice(x.due))+'</div>':'')+
+          '<div class="bar"><i style="width:'+pr+'%"></i></div><div class="meta">'+pr+'% there</div>'+
+          '<input type="range" min="0" max="100" step="5" value="'+pr+'" data-a="progress" aria-label="Progress"></div>'+
+          '<div class="acts"><button class="btn sm ghost" data-a="edit">Edit</button><button class="btn sm ghost" data-a="del">Delete</button></div></div>';
+      }).join('');
+    }
+    $('goal-list').innerHTML=block('business','Business')+block('personal','Personal');
+  }
+  // ---------- family & protected time ----------
+  var KINDS=[['nonneg','Non-negotiable personal time'],['date','Date night'],['family','Family time'],['personal','Personal time']];
+  function kindLabel(k){var r=KINDS.filter(function(x){return x[0]===k;})[0];return r?r[1]:'Time block';}
+  function dow(isoStr){var p=isoStr.split('-');return new Date(+p[0],+p[1]-1,+p[2]).getDay();}
+  function dowName(isoStr){return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dow(isoStr)];}
+  function fmtT(t){if(!t) return '';var p=t.split(':');var h=+p[0],m=p[1];var ap=h>=12?'pm':'am';h=h%12||12;return h+(m==='00'?'':':'+m)+' '+ap;}
+  function occurrences(n){
+    var out=[],t=todayIso(),bl=ofType('block');
+    for(var k=0;k<n;k++){
+      var d=addDays(t,k);
+      bl.forEach(function(b){
+        if(!b.date) return;
+        if(b.date===d || (b.repeat==='weekly' && d>b.date && dow(d)===dow(b.date))) out.push({iso:d,b:b});
+      });
+    }
+    out.sort(function(a,b){
+      if(a.iso!==b.iso) return a.iso<b.iso?-1:1;
+      return (a.b.start||'99').localeCompare(b.b.start||'99');
+    });
+    return out;
+  }
+  function blockHtml(b,compact,clash){
+    var nn=b.kind==='nonneg';
+    var time=(b.start?fmtT(b.start):'')+(b.end?' to '+fmtT(b.end):'');
+    return '<div class="item'+(nn?' nonneg':'')+'" data-id="'+esc(b.id)+'"><div class="txt"><span class="tag'+(nn?' ai':'')+'">'+esc(kindLabel(b.kind))+'</span><b>'+esc(b.title)+'</b>'+
+      '<div class="meta">'+esc(time)+(b.repeat==='weekly'?(time?' · ':'')+'every '+esc(dowName(b.date)):'')+'</div>'+
+      (clash?'<div class="meta red">Overlaps with '+esc(clash)+'</div>':'')+'</div>'+
+      (compact?'':'<div class="acts"><button class="btn sm ghost" data-a="edit">Edit</button><button class="btn sm ghost" data-a="del">Delete</button></div>')+'</div>';
+  }
+  function clashFor(o,day){
+    if(!o.b.start||!o.b.end) return '';
+    for(var i=0;i<day.length;i++){
+      var x=day[i].b; if(x===o.b||!x.start||!x.end) continue;
+      if(o.b.start<x.end && x.start<o.b.end) return x.title;
+    }
+    return '';
+  }
+  function renderFamily(){
+    var occ=occurrences(60), t=todayIso(), byDay={}, order=[];
+    occ.forEach(function(o){if(!byDay[o.iso]){byDay[o.iso]=[];order.push(o.iso);}byDay[o.iso].push(o);});
+    var html='';
+    order.forEach(function(d){
+      var label=d===t?'Today':(d===addDays(t,1)?'Tomorrow':nice(d));
+      html+='<div class="sec">'+esc(label)+'</div>'+byDay[d].map(function(o){return blockHtml(o.b,false,clashFor(o,byDay[d]));}).join('');
+    });
+    $('block-list').innerHTML = html || '<div class="empty">Nothing blocked out yet. Add your first non-negotiable above.</div>';
+  }
+  // ---------- team performance ----------
+  var TEAM=['Ella','Simon','Jackson','Emma','Greg','Vikki'];
+  var perfView='week', perfDay=null, perfMode=false;
+  function money(n){return '$'+Math.round(n).toLocaleString('en-NZ');}
+  function perfDocs(){return ofType('perf');}
+  function perfRange(){
+    var t=todayIso();
+    if(perfView==='day'){var d=perfDay||t;return [d,d];}
+    if(perfView==='week'){var m=addDays(t,-((dow(t)+6)%7));return [m,addDays(m,6)];}
+    return [t.slice(0,8)+'01',t.slice(0,8)+'31'];
+  }
+  function perfLabel(r){
+    if(perfView==='day') return nice(r[0]);
+    if(perfView==='week') return nice(r[0])+' to '+nice(r[1]);
+    var p=r[0].split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-NZ',{month:'long',year:'numeric'});
+  }
+  function renderPerf(){
+    var r=perfRange(), lo=r[0], hi=r[1], t=todayIso();
+    var docs=perfDocs().filter(function(d){return d.date>=lo&&d.date<=hi;});
+    var agg={}; TEAM.forEach(function(n){agg[n]={q:0,o:0,s:0};});
+    docs.forEach(function(d){
+      if(!agg[d.person]) agg[d.person]={q:0,o:0,s:0};
+      agg[d.person].q+=+d.quotes||0; agg[d.person].o+=+d.orders||0; agg[d.person].s+=+d.sales||0;
+    });
+    var names=Object.keys(agg), tq=0,to=0,ts=0,mx=0;
+    names.forEach(function(n){tq+=agg[n].q;to+=agg[n].o;ts+=agg[n].s;if(agg[n].s>mx) mx=agg[n].s;});
+    var h='<div class="card"><h2>Team performance</h2>'+
+      '<div class="chips" id="pv">'+['day','week','month'].map(function(v){return '<button class="chip'+(perfView===v?' on':'')+'" data-pv="'+v+'" type="button">'+({day:'Day',week:'This week',month:'This month'})[v]+'</button>';}).join('')+'</div>'+
+      (perfView==='day'?'<input type="date" id="pv-date" value="'+esc(perfDay||t)+'" style="margin-bottom:10px">':'')+
+      '<div class="meta" style="margin:0 0 10px">'+esc(perfLabel(r))+'</div>'+
+      '<div class="dgrid">'+
+      '<div class="dtile"><b>'+tq+'</b><span>Quotes sent</span></div>'+
+      '<div class="dtile"><b>'+to+'</b><span>Orders confirmed</span></div>'+
+      '<div class="dtile good"><b>'+money(ts)+'</b><span>Sales confirmed</span></div>'+
+      '<div class="dtile"><b>'+(tq?Math.round(to/tq*100):0)+'%</b><span>Quotes won</span></div></div>';
+    h+='<div class="pgrid phead"><span>Team member</span><span class="pn">Quotes</span><span class="pn">Orders</span><span class="pn">Sales</span></div>';
+    names.forEach(function(n){
+      var a=agg[n], w=mx?Math.round(a.s/mx*100):0;
+      h+='<div class="prow"><div class="pgrid"><span>'+esc(n)+'</span><span class="pn">'+a.q+'</span><span class="pn">'+a.o+'</span><span class="pn"><b>'+money(a.s)+'</b></span></div><div class="pbar"><i style="width:'+w+'%"></i></div></div>';
+    });
+    h+='<div class="pgrid ptot"><span>Total</span><span class="pn">'+tq+'</span><span class="pn">'+to+'</span><span class="pn">'+money(ts)+'</span></div>';
+    if(!docs.length) h+='<div class="empty">No numbers logged for this period yet.</div>';
+    if(perfView==='week'){
+      h+='<div class="sec" style="margin-top:16px">Team by day</div><div class="pgrid phead"><span>Day</span><span class="pn">Quotes</span><span class="pn">Orders</span><span class="pn">Sales</span></div>';
+      for(var k=0;k<5;k++){
+        var d=addDays(lo,k), dq=0,dor=0,ds=0;
+        docs.forEach(function(x){if(x.date===d){dq+=+x.quotes||0;dor+=+x.orders||0;ds+=+x.sales||0;}});
+        h+='<div class="prow"><div class="pgrid"><span>'+esc(dowName(d).slice(0,3))+(d===t?' (today)':'')+'</span><span class="pn">'+dq+'</span><span class="pn">'+dor+'</span><span class="pn">'+money(ds)+'</span></div></div>';
+      }
+    }
+    h+='<button class="btn gold" data-pa="log" type="button" style="margin-top:14px;width:100%">Log numbers</button></div>';
+    $('perf').innerHTML=h;
+  }
+  function fillPerf(){
+    var d=$('pe-date').value;
+    TEAM.forEach(function(n,i){
+      var ex=perfDocs().filter(function(x){return x.person===n&&x.date===d;})[0];
+      $('pe-q'+i).value=ex&&ex.quotes!=null?ex.quotes:'';
+      $('pe-o'+i).value=ex&&ex.orders!=null?ex.orders:'';
+      $('pe-s'+i).value=ex&&ex.sales!=null?ex.sales:'';
+    });
+  }
+  function openPerf(date){
+    perfMode=true; editing=null; drafting=null;
+    $('ed-title').textContent='Log numbers';
+    var h=fld('pe-date','Date',date,'date');
+    TEAM.forEach(function(n,i){
+      h+='<div style="margin-top:14px"><b>'+esc(n)+'</b></div><div class="tg">'+
+        '<div><label for="pe-q'+i+'">Quotes</label><input id="pe-q'+i+'" type="number" inputmode="numeric" min="0" step="1"></div>'+
+        '<div><label for="pe-o'+i+'">Orders</label><input id="pe-o'+i+'" type="number" inputmode="numeric" min="0" step="1"></div>'+
+        '<div><label for="pe-s'+i+'">Sales $</label><input id="pe-s'+i+'" type="number" inputmode="decimal" min="0" step="0.01"></div></div>';
+    });
+    $('ed-fields').innerHTML=h; fillPerf();
+    $('modal').classList.remove('hide');
+  }
+  function savePerf(){
+    var date=$('pe-date').value; if(!date){notice('Pick a date first.');return;}
+    var ops=[];
+    TEAM.forEach(function(n,i){
+      var q=$('pe-q'+i).value.trim(), o=$('pe-o'+i).value.trim(), s=$('pe-s'+i).value.trim();
+      var any=(q!==''||o!==''||s!=='');
+      var ex=perfDocs().filter(function(x){return x.person===n&&x.date===date;})[0];
+      if(any){
+        var rec={quotes:Math.max(0,Math.round(parseFloat(q)||0)),orders:Math.max(0,Math.round(parseFloat(o)||0)),sales:Math.max(0,Math.round((parseFloat(s)||0)*100)/100)};
+        if(ex) ops.push(function(){return patch(ex.id,rec);});
+        else ops.push(function(){rec.type='perf';rec.person=n;rec.date=date;return create(rec);});
+      } else if(ex){ ops.push(function(){return remove(ex.id);}); }
+    });
+    closeEdit();
+    if(perfView==='day') perfDay=date;
+    ops.reduce(function(p,f){return p.then(f);},Promise.resolve());
+  }
+  tapOn($('perf'),function(e){
+    var b=e.target.closest('[data-pv]');
+    if(b){perfView=b.getAttribute('data-pv');renderPerf();return;}
+    var a=e.target.closest('[data-pa="log"]');
+    if(a){openPerf(perfView==='day'?(perfDay||todayIso()):todayIso());}
+  });
+  $('perf').addEventListener('change',function(e){
+    if(e.target.id==='pv-date'&&e.target.value){perfDay=e.target.value;renderPerf();}
+  });
+  $('ed-fields').addEventListener('change',function(e){
+    if(perfMode&&e.target.id==='pe-date') fillPerf();
+  });
+
+  // ---------- store: jobs packed (Marjan) ----------
+  var packView='week', packDay=null, packMode=false;
+  function packCfg(){
+    var c=ofType('packcfg')[0];
+    return {id:c&&c.id, small:(c&&c.small!=null)?+c.small:500, large:(c&&c.large!=null)?+c.large:2000};
+  }
+  function packDocs(){return ofType('pack');}
+  function packRange(){
+    var t=todayIso();
+    if(packView==='day'){var d=packDay||t;return [d,d];}
+    if(packView==='week'){var m=addDays(t,-((dow(t)+6)%7));return [m,addDays(m,6)];}
+    return [t.slice(0,8)+'01',t.slice(0,8)+'31'];
+  }
+  function packLabel(r){
+    if(packView==='day') return nice(r[0]);
+    if(packView==='week') return nice(r[0])+' to '+nice(r[1]);
+    var p=r[0].split('-'); return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-NZ',{month:'long',year:'numeric'});
+  }
+  function sumPack(list){
+    var s={sc:0,sv:0,mc:0,mv:0,lc:0,lv:0};
+    list.forEach(function(d){s.sc+=+d.sc||0;s.sv+=+d.sv||0;s.mc+=+d.mc||0;s.mv+=+d.mv||0;s.lc+=+d.lc||0;s.lv+=+d.lv||0;});
+    s.jobs=s.sc+s.mc+s.lc; s.value=s.sv+s.mv+s.lv; return s;
+  }
+  function renderPack(){
+    var r=packRange(), lo=r[0], hi=r[1], t=todayIso(), cfg=packCfg();
+    var docs=packDocs().filter(function(d){return d.date>=lo&&d.date<=hi;});
+    var s=sumPack(docs);
+    var h='<div class="card"><h2>Jobs packed (store)</h2>'+
+      '<div class="chips">'+['day','week','month'].map(function(v){return '<button class="chip'+(packView===v?' on':'')+'" data-kv="'+v+'" type="button">'+({day:'Day',week:'This week',month:'This month'})[v]+'</button>';}).join('')+'</div>'+
+      (packView==='day'?'<input type="date" id="pk-day" value="'+esc(packDay||t)+'" style="margin-bottom:10px">':'')+
+      '<div class="meta" style="margin:0 0 10px">'+esc(packLabel(r))+'</div>'+
+      '<div class="dgrid">'+
+      '<div class="dtile"><b>'+s.jobs+'</b><span>Jobs packed</span></div>'+
+      '<div class="dtile good"><b>'+money(s.value)+'</b><span>Value packed</span></div>'+
+      '<div class="dtile"><b>'+(s.jobs?money(s.value/s.jobs):'$0')+'</b><span>Average job</span></div>'+
+      '<div class="dtile"><b>'+s.lc+'</b><span>Large jobs</span></div></div>';
+    var bands=[['Small','under '+money(cfg.small),s.sc,s.sv],['Medium',money(cfg.small)+' to '+money(cfg.large),s.mc,s.mv],['Large',money(cfg.large)+' and over',s.lc,s.lv]];
+    h+='<div class="pgrid phead"><span>Size of job</span><span class="pn">Jobs</span><span class="pn">Share</span><span class="pn">Value</span></div>';
+    bands.forEach(function(b){
+      var share=s.jobs?Math.round(b[2]/s.jobs*100):0;
+      h+='<div class="prow"><div class="pgrid"><span>'+b[0]+'<div class="meta">'+esc(b[1])+'</div></span><span class="pn">'+b[2]+'</span><span class="pn">'+share+'%</span><span class="pn"><b>'+money(b[3])+'</b></span></div><div class="pbar"><i style="width:'+share+'%"></i></div></div>';
+    });
+    if(!docs.length) h+='<div class="empty">No packed jobs logged for this period yet.</div>';
+    if(packView==='week'){
+      h+='<div class="sec" style="margin-top:16px">By day</div><div class="pgrid phead"><span>Day</span><span class="pn">Jobs</span><span class="pn">Large</span><span class="pn">Value</span></div>';
+      for(var k=0;k<5;k++){
+        var d=addDays(lo,k), x=sumPack(docs.filter(function(q){return q.date===d;}));
+        h+='<div class="prow"><div class="pgrid"><span>'+esc(dowName(d).slice(0,3))+(d===t?' (today)':'')+'</span><span class="pn">'+x.jobs+'</span><span class="pn">'+x.lc+'</span><span class="pn">'+money(x.value)+'</span></div></div>';
+      }
+    } else if(packView==='month'){
+      var weeks={}, keys=[];
+      docs.forEach(function(q){var m=addDays(q.date,-((dow(q.date)+6)%7)); if(!weeks[m]){weeks[m]=[];keys.push(m);} weeks[m].push(q);});
+      keys.sort();
+      if(keys.length){
+        h+='<div class="sec" style="margin-top:16px">By week</div><div class="pgrid phead"><span>Week of</span><span class="pn">Jobs</span><span class="pn">Large</span><span class="pn">Value</span></div>';
+        keys.forEach(function(m){var x=sumPack(weeks[m]);
+          h+='<div class="prow"><div class="pgrid"><span>'+esc(nice(m))+'</span><span class="pn">'+x.jobs+'</span><span class="pn">'+x.lc+'</span><span class="pn">'+money(x.value)+'</span></div></div>';});
+      }
+    }
+    h+='<button class="btn gold" data-pk="log" type="button" style="margin-top:14px;width:100%">Log packed jobs</button></div>';
+    $('pack').innerHTML=h;
+  }
+  function fillPack(){
+    var d=$('pk-date').value, ex=packDocs().filter(function(x){return x.date===d;})[0];
+    ['sc','sv','mc','mv','lc','lv'].forEach(function(f){$('pk-'+f).value=(ex&&ex[f]!=null)?ex[f]:'';});
+  }
+  function openPack(date){
+    packMode=true; perfMode=false; editing=null; drafting=null;
+    var cfg=packCfg();
+    $('ed-title').textContent='Log packed jobs';
+    function row(label,sub,c,v){
+      return '<div style="margin-top:14px"><b>'+label+'</b> <span class="meta">'+esc(sub)+'</span></div><div class="tg">'+
+        '<div><label for="pk-'+c+'">Jobs packed</label><input id="pk-'+c+'" type="number" inputmode="numeric" min="0" step="1"></div>'+
+        '<div><label for="pk-'+v+'">Total value $</label><input id="pk-'+v+'" type="number" inputmode="decimal" min="0" step="0.01"></div></div>';
+    }
+    var h=fld('pk-date','Date',date,'date')+
+      row('Small jobs','under '+money(cfg.small),'sc','sv')+
+      row('Medium jobs',money(cfg.small)+' to '+money(cfg.large),'mc','mv')+
+      row('Large jobs',money(cfg.large)+' and over','lc','lv')+
+      '<div style="margin-top:18px"><b>Size bands</b> <span class="meta">change what counts as small or large</span></div><div class="tg">'+
+      '<div><label for="pk-cs">Small is under $</label><input id="pk-cs" type="number" inputmode="decimal" min="1" step="1" value="'+cfg.small+'"></div>'+
+      '<div><label for="pk-cl">Large is $ and over</label><input id="pk-cl" type="number" inputmode="decimal" min="1" step="1" value="'+cfg.large+'"></div></div>';
+    $('ed-fields').innerHTML=h; fillPack();
+    $('modal').classList.remove('hide');
+  }
+  function savePack(){
+    var date=$('pk-date').value; if(!date){notice('Pick a date first.');return;}
+    var cs=parseFloat($('pk-cs').value), cl=parseFloat($('pk-cl').value);
+    if(!(cs>0)||!(cl>cs)){notice('The large band must start higher than the small band.');return;}
+    var vals={}, any=false;
+    ['sc','sv','mc','mv','lc','lv'].forEach(function(f){
+      var raw=$('pk-'+f).value.trim(); if(raw!=='') any=true;
+      var n=parseFloat(raw)||0; vals[f]=(f.charAt(1)==='c')?Math.max(0,Math.round(n)):Math.max(0,Math.round(n*100)/100);
+    });
+    var ex=packDocs().filter(function(x){return x.date===date;})[0], cfg=packCfg(), ops=[];
+    if(any){
+      if(ex) ops.push(function(){return patch(ex.id,vals);});
+      else { vals.type='pack'; vals.date=date; ops.push(function(){return create(vals);}); }
+    } else if(ex){ ops.push(function(){return remove(ex.id);}); }
+    if(cs!==cfg.small||cl!==cfg.large||!cfg.id){
+      if(cfg.id) ops.push(function(){return patch(cfg.id,{small:cs,large:cl});});
+      else ops.push(function(){return create({type:'packcfg',small:cs,large:cl});});
+    }
+    closeEdit();
+    if(packView==='day') packDay=date;
+    ops.reduce(function(p,f){return p.then(f);},Promise.resolve());
+  }
+  tapOn($('pack'),function(e){
+    var b=e.target.closest('[data-kv]');
+    if(b){packView=b.getAttribute('data-kv');renderPack();return;}
+    if(e.target.closest('[data-pk="log"]')) openPack(packView==='day'?(packDay||todayIso()):todayIso());
+  });
+  $('pack').addEventListener('change',function(e){
+    if(e.target.id==='pk-day'&&e.target.value){packDay=e.target.value;renderPack();}
+  });
+  $('ed-fields').addEventListener('change',function(e){
+    if(packMode&&e.target.id==='pk-date') fillPack();
+  });
+
+  // ---------- dashboard ----------
+  function hrow(label,val,max,txt,cls){
+    var w=max?Math.round(val/max*100):0;
+    return '<div class="hrow"><span>'+esc(label)+'</span><div class="tr"><i class="'+(cls||'')+'" style="width:'+w+'%"></i></div><span class="v">'+esc(txt)+'</span></div>';
+  }
+  function blockMins(b){
+    if(!b.start||!b.end) return 0;
+    var s=b.start.split(':'),e=b.end.split(':');
+    return Math.max(0,(+e[0]*60+ +e[1])-(+s[0]*60+ +s[1]));
+  }
+  function hoursTxt(m){return (Math.round(m/6)/10)+' h';}
+  function renderDash(){
+    var t=todayIso(), po=promisesOpen(), wk=addDays(t,6);
+    var over=po.filter(function(p){return p.due&&p.due<t;}).length;
+    var soon=po.filter(function(p){return p.due&&p.due>=t&&p.due<=wk;}).length;
+    var nOpen=notesOpen().length;
+    var now=Date.now(), weekAgo=now-7*86400000, monthAgo=now-30*86400000;
+    var doneAll=items.filter(function(i){return (i.type==='promise'||i.type==='note')&&i.done&&i.doneAt;});
+    var doneWeek=doneAll.filter(function(i){return i.doneAt>=weekAgo;}).length;
+    var prom30=doneAll.filter(function(p){return p.type==='promise'&&p.doneAt>=monthAgo;});
+    var onTime=prom30.filter(function(p){return p.due&&iso(new Date(p.doneAt))<=p.due;}).length;
+    var kept=prom30.length?Math.round(onTime/prom30.length*100):null;
+    var h='<div class="dgrid">'+
+      '<div class="dtile'+(over?' bad':' good')+'"><b>'+over+'</b><span>Overdue promises</span></div>'+
+      '<div class="dtile"><b>'+soon+'</b><span>Promises due in 7 days</span></div>'+
+      '<div class="dtile"><b>'+nOpen+'</b><span>To-dos open</span></div>'+
+      '<div class="dtile good"><b>'+doneWeek+'</b><span>Finished this week</span></div></div>';
+    // promises kept
+    h+='<div class="card"><h2>Promises kept on time (last 30 days)</h2>'+
+      (kept===null?'<div class="empty" style="padding:6px 0">Nothing finished yet. This fills in as you tick promises off.</div>':
+      '<div class="big">'+kept+'%</div><div class="meta">'+onTime+' of '+prom30.length+' finished by the date you promised</div>'+
+      '<div class="bar"><i style="width:'+kept+'%"></i></div>')+'</div>';
+    // finished per day
+    var cols=[],max=0,k;
+    for(k=6;k>=0;k--){
+      var d=addDays(t,-k);
+      var c=doneAll.filter(function(i){return iso(new Date(i.doneAt))===d;}).length;
+      if(c>max) max=c;
+      cols.push({lab:dowName(d).slice(0,3),c:c});
+    }
+    h+='<div class="card"><h2>Finished each day (last 7 days)</h2><div class="cols">'+
+      cols.map(function(x){var px=max?Math.round(x.c/max*84):0;return '<div class="c"><u>'+(x.c||'')+'</u><i style="height:'+px+'px"></i><em>'+esc(x.lab)+'</em></div>';}).join('')+'</div></div>';
+    // needs attention
+    var top=po.slice(0,3);
+    h+='<div class="card"><h2>Waiting on you</h2>'+(top.length?top.map(function(p){
+      var di=dueInfo(p);
+      return '<div style="margin:8px 0"><span class="who">'+esc(p.who||'Someone')+':</span> '+esc(p.what||'')+'<div class="meta'+(di.cls==='over'?' red':'')+'">'+esc(di.label)+'</div></div>';
+    }).join(''):'<div class="empty" style="padding:6px 0">Nothing waiting on you.</div>')+'</div>';
+    // goals
+    var goals=ofType('goal').sort(function(a,b){return (a.created||0)-(b.created||0);});
+    h+='<div class="card"><h2>Goals</h2>'+(goals.length?goals.map(function(g){
+      var pr=g.progress||0;
+      return '<div class="dgoal">'+esc(g.text)+'</div><div class="bar"><i style="width:'+pr+'%"></i></div><div class="meta">'+(g.area==='personal'?'Personal':'Business')+' · '+pr+'%'+(g.due?' · target '+esc(nice(g.due)):'')+'</div>';
+    }).join(''):'<div class="empty" style="padding:6px 0">No goals yet. Add some in the Goals tab.</div>')+'</div>';
+    // protected time this week
+    var occ=occurrences(7), mins={nonneg:0,fam:0,personal:0};
+    occ.forEach(function(o){var m=blockMins(o.b);if(o.b.kind==='nonneg') mins.nonneg+=m;else if(o.b.kind==='personal') mins.personal+=m;else mins.fam+=m;});
+    var mm=Math.max(mins.nonneg,mins.fam,mins.personal);
+    h+='<div class="card"><h2>Protected time, next 7 days</h2>'+
+      (occ.length?hrow('Non-negotiable',mins.nonneg,mm,hoursTxt(mins.nonneg),'ink')+hrow('Family & dates',mins.fam,mm,hoursTxt(mins.fam))+hrow('Personal',mins.personal,mm,hoursTxt(mins.personal)):
+      '<div class="empty" style="padding:6px 0">Nothing blocked out yet. Add time in the Family tab.</div>')+'</div>';
+    // ideas parked
+    var kinds=ideaKinds(), counts={};
+    items.forEach(function(i){if(i.type==='thought'||i.type==='aiidea'||i.type==='plan'||i.type==='idea'){var kk=kindOf(i);counts[kk]=(counts[kk]||0)+1;}});
+    var cmax=0; Object.keys(counts).forEach(function(x){if(counts[x]>cmax) cmax=counts[x];});
+    var rows=kinds.filter(function(x){return counts[x.key];}).map(function(x){return hrow(x.label.replace('Business plan / thing to do','Business plans'),counts[x.key],cmax,String(counts[x.key]));}).join('');
+    h+='<div class="card"><h2>Ideas parked</h2>'+(rows||'<div class="empty" style="padding:6px 0">No ideas yet. Park them in the Ideas tab.</div>')+'</div>';
+    $('dash').innerHTML=h;
+  }
+
+  // ---------- where am I ----------
+  function locDoc(){return ofType('loc')[0]||null;}
+  function renderLoc(){
+    var l=locDoc(), inp=$('loc-in');
+    if(inp && document.activeElement!==inp) inp.value=l?(l.place||''):'';
+    var st=$('loc-status');
+    if(st && !st.getAttribute('data-busy')) st.textContent=l&&l.place?('Now: '+l.place):'Not set (Christchurch is assumed).';
+  }
+  function saveLoc(place,lat,lon){
+    var rec={place:place}; if(lat!=null){rec.lat=lat;rec.lon=lon;}
+    var l=locDoc();
+    if(l) return patch(l.id,rec);
+    rec.type='loc'; return create(rec);
+  }
+  tapOn($('loc-save'),function(){
+    var p=$('loc-in').value.trim();
+    if(!p){$('loc-status').textContent='Type a city first.';return;}
+    saveLoc(p,null,null);
+  });
+  tapOn($('loc-gps'),function(){
+    var st=$('loc-status');
+    if(!navigator.geolocation){st.textContent='Location is not available here. Type the city instead.';return;}
+    st.setAttribute('data-busy','1'); st.textContent='Finding you...';
+    var done=function(msg){st.removeAttribute('data-busy'); st.textContent=msg;};
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat=Math.round(pos.coords.latitude*1000)/1000, lon=Math.round(pos.coords.longitude*1000)/1000;
+        var typed=$('loc-in').value.trim();
+        saveLoc(typed||('GPS '+lat+', '+lon),lat,lon).then(function(){done('Location saved.'); renderLoc();});
+      },function(){done('This view blocks location. Type the city instead.');},{timeout:10000,maximumAge:600000});
+    }catch(e){done('This view blocks location. Type the city instead.');}
+  });
+
+  // ---------- weather (Pi version: open-meteo, no key needed) ----------
+  var wxLine='';
+  var WXC={0:'clear',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',61:'light rain',63:'rain',65:'heavy rain',71:'light snow',73:'snow',75:'heavy snow',80:'showers',81:'showers',82:'heavy showers',95:'thunderstorms',96:'thunderstorms',99:'thunderstorms'};
+  function loadWx(){
+    var l=locDoc(), place=(l&&l.place)||'Christchurch', body=$('wx-body'); if(!body) return;
+    var key=place+'|'+(l&&l.lat||''); if(loadWx.k===key&&Date.now()-(loadWx.t||0)<600000) return; loadWx.k=key; loadWx.t=Date.now();
+    body.textContent='Loading weather for '+place+'...';
+    var go=function(lat,lon,name){
+      fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=1')
+      .then(function(r){return r.json();}).then(function(j){
+        var d=j.daily, hi=Math.round(d.temperature_2m_max[0]), lo=Math.round(d.temperature_2m_min[0]), rain=d.precipitation_probability_max[0], w=WXC[d.weather_code[0]]||'';
+        wxLine='Weather in '+name+' today: '+w+', high '+hi+', low '+lo+', '+rain+' percent chance of rain.';
+        body.innerHTML='<b style="font-size:22px">'+hi+'&deg; / '+lo+'&deg;</b> '+esc(w)+'<div class="meta" style="margin:4px 0 0">'+esc(name)+' &middot; rain chance '+rain+'%'+(rain>=50?' &middot; take an umbrella':'')+'</div>';
+      }).catch(function(){body.textContent='Could not load the weather. Check the internet connection.';});
+    };
+    if(l&&l.lat!=null) return go(l.lat,l.lon,place);
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(place)).then(function(r){return r.json();}).then(function(j){
+      var r=j.results&&j.results[0]; if(!r){body.textContent='Could not find "'+place+'". Try a nearby city.';return;}
+      go(r.latitude,r.longitude,r.name);
+    }).catch(function(){body.textContent='Could not load the weather. Check the internet connection.';});
+  }
+  $('key-in').value=(function(){try{return localStorage.getItem('dm_key')?'saved':'';}catch(e){return '';}})();
+  $('key-save').addEventListener('click',function(){
+    var v=$('key-in').value.trim(); if(!v||v==='saved') return;
+    try{localStorage.setItem('dm_key',v);}catch(e){} $('key-in').value='saved'; location.reload();
+  });
+
+  // ---------- back up / restore (phone-only version) ----------
+  $('bk-save').addEventListener('click',function(){
+    try{
+      var blob=new Blob([JSON.stringify(items,null,1)],{type:'application/json'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='day-manager-backup-'+todayIso()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+      $('bk-status').textContent='Backup saved to your Downloads.';
+    }catch(e){$('bk-status').textContent='Could not save a backup.';}
+  });
+  $('bk-file').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var arr=JSON.parse(r.result); if(!Array.isArray(arr)) throw 0;
+        localStorage.setItem('dm_items_v1',JSON.stringify(arr)); localStorage.setItem('dm_seeded','1'); location.reload();
+      }catch(e){$('bk-status').textContent='That file is not a Day Manager backup.';}
+    };
+    r.readAsText(f);
+  });
+  if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+  function render(){
+    rc++; var vv=$('ver'); if(vv) vv.textContent='Phone version 1';
+    renderLoc();loadWx();renderToday();renderPromises();renderNotes();renderIdeas();renderGoals();renderFamily();renderPerf();renderPack();renderDash();bindCards();
+    Object.keys(armed||{}).forEach(function(k){var c=document.querySelector('[data-id="'+k+'"] [data-a=del]'); if(c) c.textContent='Tap again to delete';});
+  }
+
+  // ---------- events ----------
+  $('today-date').textContent=new Date().toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
+  $('p-due').value=todayIso();
+
+  tapOn($('nav'),function(e){
+    var b=e.target.closest('button[data-t]'); if(!b) return;
+    var t=b.getAttribute('data-t');
+    document.querySelectorAll('.tab').forEach(function(s){s.classList.toggle('on',s.id==='tab-'+t);});
+    document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('on',x===b);});
+    window.scrollTo(0,0);
+  });
+
+  $('quick-form').addEventListener('submit',function(e){
+    e.preventDefault(); var v=$('quick').value.trim(); if(!v) return;
+    create({type:'note',text:v,done:false}); $('quick').value='';
+  });
+  $('note-form').addEventListener('submit',function(e){
+    e.preventDefault(); var v=$('n-text').value.trim(); if(!v) return;
+    create({type:'note',text:v,done:false}); $('n-text').value='';
+  });
+  $('promise-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var who=$('p-who').value.trim(), what=$('p-what').value.trim(), due=$('p-due').value;
+    if(!who||!what||!due) return;
+    create({type:'promise',who:who,what:what,due:due,done:false});
+    $('p-who').value='';$('p-what').value='';$('p-due').value=todayIso();
+  });
+  $('idea-form').addEventListener('submit',function(e){
+    e.preventDefault(); var v=$('i-text').value.trim(); if(!v) return;
+    var key=$('i-type').value||'thought';
+    if(key.indexOf('c:')===0) create({type:'idea',cat:key.slice(2),text:v});
+    else create({type:key,text:v});
+    $('i-text').value='';
+  });
+  $('b-date').value=todayIso();
+  $('block-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var title=$('b-title').value.trim(), date=$('b-date').value, s=$('b-start').value, en=$('b-end').value;
+    if(!title||!date) return;
+    if(s&&en&&en<=s){notice('The end time must be after the start time.');return;}
+    create({type:'block',kind:$('b-kind').value,title:title,date:date,start:s,end:en,repeat:$('b-repeat').value});
+    $('b-title').value='';
+  });
+  $('head-form').addEventListener('submit',function(e){
+    e.preventDefault(); var n=$('h-name').value.trim(); if(!n) return;
+    var dup=ofType('category').some(function(c){return (c.name||'').toLowerCase()===n.toLowerCase();});
+    if(dup){notice('You already have a heading called "'+n+'".');return;}
+    create({type:'category',name:n}); $('h-name').value='';
+  });
+  $('goal-form').addEventListener('submit',function(e){
+    e.preventDefault(); var v=$('g-text').value.trim(); if(!v) return;
+    var d={type:'goal',area:$('g-area').value,text:v,progress:0};
+    if($('g-due').value) d.due=$('g-due').value;
+    create(d); $('g-text').value='';$('g-due').value='';
+  });
+  tapOn($('idea-filter'),function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    ideaFilter=b.getAttribute('data-f');
+    document.querySelectorAll('#idea-filter .chip').forEach(function(c){c.classList.toggle('on',c===b);});
+    renderIdeas();
+  });
+
+  var armed={};
+  function openFromTxt(tx){
+    var oc=tx.closest('[data-id]'); var oid=oc&&oc.getAttribute('data-id');
+    var oit=items.filter(function(x){return x.id===oid;})[0];
+    if(oit){openEdit(oit);}
+  }
+  function actHandle(btn){
+    if(!btn || btn.tagName==='INPUT') return;
+    var card=btn.closest('[data-id]'); if(!card) return;
+    var id=card.getAttribute('data-id'); var a=btn.getAttribute('data-a');
+    var it=items.filter(function(x){return x.id===id;})[0]; if(!it) return;
+    if(a==='toggle'){
+      var nd=!it.done; patch(id,{done:nd,doneAt:nd?Date.now():0});
+    } else if(a==='edit'){
+      openEdit(it);
+    } else if(a==='tomorrow'){
+      var base = (it.due && it.due>todayIso()) ? it.due : todayIso();
+      patch(id,{due:addDays(base,1)});
+    } else if(a==='del'){
+      if(armed[id]){clearTimeout(armed[id]);delete armed[id];remove(id);}
+      else{
+        btn.textContent='Tap again to delete';
+        armed[id]=setTimeout(function(){delete armed[id];btn.textContent='Delete';},3000);
+      }
+    }
+  }
+  function bindCards(){
+    document.querySelectorAll('[data-a]').forEach(function(b){
+      if(b._bound||b.tagName==='INPUT') return; b._bound=1;
+      tapOn(b,function(){actHandle(b);},true);
+    });
+    document.querySelectorAll('.sticky .txt, .item .txt').forEach(function(t){
+      if(t._bound) return; t._bound=1;
+      tapOn(t,function(){openFromTxt(t);},true);
+    });
+  }
+  tapOn(document,function(e){
+    if(e.target.tagName==='INPUT') return;
+    var btn=e.target.closest('[data-a]');
+    if(btn){actHandle(btn);return;}
+    var tx=e.target.closest('.sticky .txt, .item .txt');
+    if(tx) openFromTxt(tx);
+  });
+  document.addEventListener('change',function(e){
+    var r=e.target; if(r.getAttribute&&r.getAttribute('data-a')==='progress'){
+      var card=r.closest('[data-id]'); if(card) patch(card.getAttribute('data-id'),{progress:parseInt(r.value,10)||0});
+    }
+  });
+
+  // ---------- edit pop-up ----------
+  var editing=null, drafting=null, sampleFn=null;
+  var TYPES=[['promise','Promise to someone'],['note','To-do / sticky note'],['thought','Thought'],['aiidea','Idea for new AI'],['plan','Business plan / thing to do'],['goal','Goal']];
+  function fld(id,label,val,kind){
+    var v=esc(val==null?'':val);
+    if(kind==='area') return '<label for="'+id+'">'+label+'</label><select id="'+id+'"><option value="business"'+(val==='business'?' selected':'')+'>Business</option><option value="personal"'+(val==='personal'?' selected':'')+'>Personal</option></select>';
+    if(kind==='itype') return '<label for="'+id+'">'+label+'</label><select id="'+id+'"><option value="thought"'+(val==='thought'?' selected':'')+'>Thought</option><option value="aiidea"'+(val==='aiidea'?' selected':'')+'>Idea for new AI</option><option value="plan"'+(val==='plan'?' selected':'')+'>Business plan / thing to do</option></select>';
+    if(kind==='date') return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="date" value="'+v+'">';
+    if(kind==='area-text') return '<label for="'+id+'">'+label+'</label><textarea id="'+id+'" maxlength="1500">'+v+'</textarea>';
+    return '<label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+v+'" maxlength="300" autocomplete="off">';
+  }
+  function openEdit(it){
+    editing=it.id; var h='', title='Edit';
+    if(it.type==='promise'){title='Edit promise';h=fld('e-who','Who',it.who)+fld('e-what','What you promised',it.what,'area-text')+fld('e-due','Due date',it.due,'date');}
+    else if(it.type==='note'){title='Edit note';h=fld('e-text','Note',it.text,'area-text');}
+    else if(it.type==='goal'){title='Edit goal';h=fld('e-text','Goal',it.text,'area-text')+fld('e-area','Type',it.area,'area')+fld('e-due','Target date',it.due,'date');}
+    else if(it.type==='block'){
+      title='Edit time block';
+      h='<label for="e-bkind">Type</label><select id="e-bkind">'+KINDS.map(function(k){return '<option value="'+k[0]+'"'+(it.kind===k[0]?' selected':'')+'>'+k[1]+'</option>';}).join('')+'</select>'+
+        fld('e-btitle','What is it?',it.title)+fld('e-bdate','Date',it.date,'date')+
+        '<div class="tg"><div><label for="e-bstart">From</label><input id="e-bstart" type="time" value="'+esc(it.start||'')+'"></div><div><label for="e-bend">To</label><input id="e-bend" type="time" value="'+esc(it.end||'')+'"></div></div>'+
+        '<label for="e-brepeat">Repeat</label><select id="e-brepeat"><option value="">Just this once</option><option value="weekly"'+(it.repeat==='weekly'?' selected':'')+'>Repeats every week</option></select>';
+    }
+    else if(it.type==='category'){title='Rename heading';h=fld('e-name','Heading name',it.name);}
+    else{title='Edit entry';h='<label for="e-itype">Heading</label><select id="e-itype">'+kindsSelect(kindOf(it))+'</select>'+fld('e-text','Text',it.text,'area-text');}
+    $('ed-title').textContent=title; $('ed-fields').innerHTML=h;
+    $('modal').classList.remove('hide');
+    var first=$('ed-fields').querySelector('input,textarea'); if(first) first.focus();
+  }
+  function closeEdit(){editing=null;drafting=null;perfMode=false;packMode=false;$('modal').classList.add('hide');}
+  tapOn($('ed-cancel'),closeEdit);
+  tapOn($('modal'),function(e){if(e.target===$('modal')) closeEdit();});
+  // ---------- "Say it" smart add ----------
+  function draftFields(){
+    var d=drafting;
+    var h='<label for="e-dtype">What is this?</label><select id="e-dtype">'+TYPES.map(function(t){return '<option value="'+t[0]+'"'+(d.type===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>';
+    if(d.type==='promise'){h+=fld('e-who','Who',d.who)+fld('e-what','What you promised',d.text,'area-text')+fld('e-due','Due date',d.due,'date');}
+    else if(d.type==='goal'){h+=fld('e-text','Goal',d.text,'area-text')+fld('e-area','Type',d.area||'business','area')+fld('e-due','Target date',d.due,'date');}
+    else{h+=fld('e-text','Text',d.text,'area-text');}
+    $('ed-fields').innerHTML=h;
+  }
+  function readDraft(){
+    function g(id){var el=$(id);return el?el.value.trim():null;}
+    var v;
+    v=g('e-who'); if(v!==null) drafting.who=v;
+    v=g('e-what'); if(v!==null) drafting.text=v;
+    v=g('e-text'); if(v!==null) drafting.text=v;
+    v=g('e-due'); if(v!==null) drafting.due=v;
+    v=g('e-area'); if(v!==null) drafting.area=v;
+  }
+  function openDraft(d){
+    editing=null; drafting=d;
+    $('ed-title').textContent='Check it, then save';
+    draftFields();
+    $('modal').classList.remove('hide');
+  }
+  $('ed-fields').addEventListener('change',function(e){
+    if(drafting && e.target.id==='e-dtype'){readDraft();drafting.type=e.target.value;draftFields();}
+  });
+  function saveDraft(){
+    readDraft(); drafting.type=$('e-dtype').value;
+    var d=drafting, rec=null;
+    if(!d.text){notice('There is nothing to save yet. Add the wording first.');return;}
+    if(d.type==='promise'){
+      if(!d.who){notice('Who did you promise?');return;}
+      rec={type:'promise',who:d.who,what:d.text,due:d.due||todayIso(),done:false};
+    } else if(d.type==='note'){rec={type:'note',text:d.text,done:false};}
+    else if(d.type==='goal'){rec={type:'goal',area:d.area||'business',text:d.text,progress:0}; if(d.due) rec.due=d.due;}
+    else{rec={type:d.type,text:d.text};}
+    closeEdit(); create(rec); $('say').value='';
+    $('say-status').textContent='Saved.';
+    setTimeout(function(){$('say-status').textContent='';},3000);
+  }
+  function sayPrompt(spoken){
+    var now=new Date();
+    var wd=now.toLocaleDateString('en-NZ',{weekday:'long'});
+    return 'You help Greg Skene, owner of Interior Effects, an architectural hardware company in New Zealand. Today is '+wd+' '+todayIso()+'.\n'+
+      'Greg dictated this by voice (it may have small speech-to-text mistakes; fix obvious spelling, keep brand names such as Bailey, Windsor, ASSA ABLOY, Dormakaba, Lockwood, Häfele, Hettich, Allegion, Mardeco, Olivari, FritsJurgens, Miles Nelson):\n"""'+spoken+'"""\n\n'+
+      'Sort it into ONE entry and reply with only a JSON object: {"type":"promise|note|thought|aiidea|plan|goal","who":"","text":"","due":"","area":"business|personal"}.\n'+
+      'Rules: "promise" = Greg promised or must get back to a person or company (who = that person/company, text = what he promised, due = the date as YYYY-MM-DD; resolve words like tomorrow or Friday to the next upcoming date; if no date was said use today). '+
+      '"note" = a to-do for himself. "thought" = a general thought. "aiidea" = an idea for new AI. "plan" = something to plan for the business. "goal" = a goal (area business or personal; due optional). '+
+      'Keep text short, clear and in Greg\'s voice. Use empty strings for fields that do not apply.';
+  }
+  tapOn($('say-go'),function(){
+    var spoken=$('say').value.trim(); if(!spoken) return;
+    if(!sampleFn){notice('Say it needs Claude, which is not available in this view.');return;}
+    var btn=$('say-go'), st=$('say-status');
+    btn.disabled=true; st.textContent='Sorting...';
+    sampleFn.json(sayPrompt(spoken),{modelTier:'quick'}).then(function(r){
+      if(!r||typeof r!=='object'||Array.isArray(r)) throw {code:'invalid_json'};
+      var ok=TYPES.map(function(t){return t[0];});
+      var d={type:ok.indexOf(r.type)>=0?r.type:'note',who:String(r.who||''),text:String(r.text||spoken),due:/^\d{4}-\d{2}-\d{2}$/.test(r.due||'')?r.due:'',area:r.area==='personal'?'personal':'business'};
+      if(d.type==='promise'&&!d.due) d.due=todayIso();
+      st.textContent=''; openDraft(d);
+    }).catch(function(e){
+      var c=e&&e.code;
+      st.textContent = c==='not_granted' ? 'Allow Claude to help when asked.' : (c==='rate_limited' ? 'Too many tries. Wait a minute.' : "Couldn't sort that. Try again, or use the boxes below.");
+    }).then(function(){btn.disabled=false;});
+  });
+  (function(){
+    var p=(window.claude&&window.claude.use)?window.claude.use('sample'):Promise.resolve(null);
+    p.then(function(f){ if(f){sampleFn=f;$('say-card').classList.remove('hide');} }).catch(function(){});
+  })();
+
+  tapOn($('ed-save'),function(){
+    if(perfMode){savePerf();return;}
+    if(packMode){savePack();return;}
+    if(drafting){saveDraft();return;}
+    var it=items.filter(function(x){return x.id===editing;})[0]; if(!it){closeEdit();return;}
+    var d={};
+    function val(id){var el=$(id);return el?el.value.trim():'';}
+    if(it.type==='promise'){
+      var who=val('e-who'),what=val('e-what'),due=val('e-due');
+      if(!who||!what||!due){notice('A promise needs a name, what you promised and a date.');return;}
+      d={who:who,what:what,due:due};
+    } else if(it.type==='goal'){
+      var gt=val('e-text'); if(!gt){notice('The goal cannot be blank.');return;}
+      d={text:gt,area:val('e-area')}; d.due=val('e-due');
+    } else if(it.type==='note'){
+      var nt=val('e-text'); if(!nt){notice('The note cannot be blank.');return;}
+      d={text:nt};
+    } else if(it.type==='block'){
+      var bt=val('e-btitle'),bd=val('e-bdate'),bs=val('e-bstart'),be=val('e-bend');
+      if(!bt||!bd){notice('A time block needs a name and a date.');return;}
+      if(bs&&be&&be<=bs){notice('The end time must be after the start time.');return;}
+      d={kind:val('e-bkind'),title:bt,date:bd,start:bs,end:be,repeat:val('e-brepeat')};
+    } else if(it.type==='category'){
+      var cn=val('e-name'); if(!cn){notice('The heading needs a name.');return;}
+      d={name:cn};
+    } else {
+      var tx=val('e-text'); if(!tx){notice('The entry cannot be blank.');return;}
+      var key=val('e-itype')||kindOf(it);
+      if(key.indexOf('c:')===0) d={text:tx,type:'idea',cat:key.slice(2)};
+      else d={text:tx,type:key,cat:''};
+    }
+    var id=editing; closeEdit(); patch(id,d);
+  });
+
+  // ---------- read my day aloud ----------
+  tapOn($('speak'),function(){
+    var po=promisesOpen(), t=todayIso(), parts=[];
+    var h=new Date().getHours();
+    parts.push((h<12?'Good morning':(h<17?'Good afternoon':'Good evening'))+' Greg.');
+    var over=po.filter(function(p){return p.due&&p.due<t;});
+    var dt=po.filter(function(p){return p.due===t;});
+    var notes=notesOpen();
+    if(wxLine) parts.push(wxLine);
+    var pt=occurrences(1);
+    if(pt.length){
+      parts.push('Protected time today.');
+      pt.forEach(function(o){parts.push(o.b.title+(o.b.start?' at '+fmtT(o.b.start):'')+'.');});
+    }
+    if(!over.length&&!dt.length&&!notes.length){parts.push('You have nothing open. Well done.');}
+    if(over.length){
+      parts.push('You have '+over.length+(over.length===1?' overdue promise.':' overdue promises.'));
+      over.slice(0,5).forEach(function(p){parts.push('Get back to '+p.who+' about '+p.what+'.');});
+    }
+    if(dt.length){
+      parts.push(dt.length+(dt.length===1?' promise is':' promises are')+' due today.');
+      dt.slice(0,5).forEach(function(p){parts.push(p.who+': '+p.what+'.');});
+    }
+    if(notes.length){
+      parts.push('You have '+notes.length+(notes.length===1?' to do.':' to dos.'));
+      notes.slice(0,5).forEach(function(n){parts.push(n.text+'.');});
+    }
+    try{
+      var synth=window.speechSynthesis;
+      if(!synth){notice('Reading aloud is not available on this device.');return;}
+      synth.cancel();
+      var u=new SpeechSynthesisUtterance(parts.join(' '));
+      u.lang='en-NZ'; u.rate=1;
+      synth.speak(u);
+    }catch(err){notice('Reading aloud is not available in this view.');}
+  });
+
+  render();
+  startDb();
+})();
+
+  // Fallback for phones where taps on plain buttons never reach click handlers:
+  // each plain button is wrapped in a tiny form, which does work there.
+  function wrapButtons(){
+    document.querySelectorAll('button').forEach(function(b){
+      if(b._w||b.closest('form')) return; b._w=1;
+      b.addEventListener('click',function(){b._c=Date.now();},true);
+      var f=document.createElement('form'); f.style.display='contents'; f.setAttribute('novalidate','');
+      b.parentNode.insertBefore(f,b); f.appendChild(b); b.type='submit';
+      f.addEventListener('submit',function(e){
+        e.preventDefault();
+        if(b._c && Date.now()-b._c<600) return;
+        b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+      });
+    });
+  }
+  var wbT=null;
+  new MutationObserver(function(){clearTimeout(wbT);wbT=setTimeout(wrapButtons,30);}).observe(document.body,{childList:true,subtree:true});
+  wrapButtons();
+</script>
+</body>
+</html>
